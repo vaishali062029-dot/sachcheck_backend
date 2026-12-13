@@ -1,0 +1,12 @@
+{"claim": "UNESCO has declared Jana Gana Mana the best national anthem in the world.", "label": "FALSE", "lang": "en", "note": "Recurring hoax; debunked by multiple fact-checkers (e.g. Factly, Snopes)."}
+{"claim": "The new 2000 rupee notes have a GPS nano chip that lets the government track them.", "label": "FALSE", "lang": "en", "note": "2016 demonetisation-era hoax; RBI notes contain no GPS chip."}
+{"claim": "NASA recorded the Sun making the sound 'Om'.", "label": "FALSE", "lang": "en", "note": "Viral edited video; widely debunked."}
+{"claim": "Drinking hot water every 15 minutes kills the coronavirus.", "label": "FALSE", "lang": "en", "note": "WHO myth-buster topic."}
+{"claim": "Hindi is the national language of India according to the Constitution.", "label": "FALSE", "lang": "en", "note": "Constitution (Art. 343) makes Hindi an official language of the Union; there is no constitutionally declared national language."}
+{"claim": "Chandrayaan-3 landed near the south pole of the Moon in August 2023.", "label": "TRUE", "lang": "en", "note": "ISRO; landing on 23 August 2023."}
+{"claim": "India won the 2011 Cricket World Cup.", "label": "TRUE", "lang": "en", "note": "Final in Mumbai, 2 April 2011."}
+{"claim": "The World Health Organization characterised COVID-19 as a pandemic in March 2020.", "label": "TRUE", "lang": "en", "note": "WHO, 11 March 2020."}
+{"claim": "The Statue of Unity in Gujarat is the tallest statue in the world.", "label": "TRUE", "lang": "en", "note": "182 m, completed 2018."}
+{"claim": "चंद्रयान-3 अगस्त 2023 में चंद्रमा के दक्षिणी ध्रुव के पास उतरा था।", "label": "TRUE", "lang": "hi", "note": "Hindi version of item 6."}
+{"claim": "यूनेस्को ने जन गण मन को दुनिया का सबसे अच्छा राष्ट्रगान घोषित किया है।", "label": "FALSE", "lang": "hi", "note": "Hindi version of item 1."}
+{"claim": "2000 ke naye note mein GPS chip lagi hai jisse sarkar note ko track kar sakti hai.", "label": "FALSE", "lang": "hinglish", "note": "Hinglish version of item 2."}

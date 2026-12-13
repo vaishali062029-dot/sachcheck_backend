@@ -1,0 +1,31 @@
+# --- secrets: never commit real credentials ---
+.env
+.env.*
+!.env.example
+
+# --- python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- local JSON fallback store (contains investigation data) ---
+data/
+
+# --- model / HF caches ---
+.cache/
+models/
+*.onnx
+*.safetensors
+
+# --- misc ---
+.DS_Store
+Thumbs.db
+*.log
