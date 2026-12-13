@@ -1,0 +1,15 @@
+# Optional semantic ranking: multilingual sentence embeddings for evidence
+# relevance and near-duplicate detection (app/services/ranking.py).
+#
+# Needs ~800 MB - 1 GB resident, so use a 2 GB instance (Render plan 1c-2g)
+# and set ENABLE_EMBEDDINGS=true. Without it the API still runs and falls back
+# to lexical overlap, reported in GET /api/health.
+#
+# Install PyTorch from the CPU-only index FIRST, or pip pulls the default
+# PyPI wheel with multi-GB bundled CUDA libraries:
+#   pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+#   pip install --no-cache-dir -r requirements-ml.txt
+
+-r requirements.txt
+
+sentence-transformers>=3.0

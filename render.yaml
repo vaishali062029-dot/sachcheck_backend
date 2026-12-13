@@ -1,0 +1,100 @@
+# Render Blueprint — SachCheck AI backend
+# Docs: https://render.com/docs/blueprint-spec
+#
+# ─────────────────────────────────────────────────────────────────────────────
+# IMPORTANT — SEMANTIC RANKING vs INSTANCE SIZE (read before deploying)
+#
+# `plan: free` and `plan: 0.5c-512mb` both give 512 MB RAM. The multilingual
+# embedding model (paraphrase-multilingual-MiniLM-L12-v2) needs roughly
+# 800 MB - 1 GB resident (~470 MB fp32 weights + PyTorch runtime + the app),
+# so it CANNOT load in 512 MB. This blueprint therefore ships with
+# ENABLE_EMBEDDINGS=false, and evidence ranking uses the transparent lexical
+# overlap fallback in app/services/ranking.py.
+#
+# What still works fully on `free` (nothing below is affected):
+#   * Gemini claim mining, verdicts and reasoning      (remote API)
+#   * Screenshot OCR - Gemini vision                   (remote API, no local model)
+#   * Google Fact Check Tools, Tavily, Google News RSS, Wikipedia
+#   * MongoDB Atlas persistence, investigation history, Markdown reports
+#   * English / Hindi / Hinglish detection             (pure regex, no model)
+# What is degraded: evidence relevance ranking + near-duplicate detection use
+# lexical overlap instead of embeddings. GET /api/health reports this honestly
+# as "Semantic ranking: disabled by configuration" - it is never hidden.
+#
+# TO ENABLE FULL SEMANTIC RANKING, change exactly two lines below:
+#   1. plan: free              ->  plan: 1c-2g     (1 CPU / 2 GB)
+#   2. ENABLE_EMBEDDINGS false ->  true
+# and switch buildCommand to the ML variant noted above it.
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+  - type: web
+    name: sachcheck-api
+    runtime: python
+    # Singapore is the closest Render region to an India-based audience.
+    region: singapore
+    plan: free
+    branch: main
+    healthCheckPath: /api/health
+
+    # Core runtime only (no PyTorch) -> fast builds, fits 512 MB.
+    # ML variant, for ENABLE_EMBEDDINGS=true on a 2 GB plan. The CPU-only index
+    # is essential: the default PyPI wheel drags in multi-GB CUDA libraries.
+    #   pip install --no-cache-dir --upgrade pip &&
+    #   pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu &&
+    #   pip install --no-cache-dir -r requirements-ml.txt
+    buildCommand: pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir -r requirements.txt
+
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+
+    envVars:
+      # --- Python runtime --------------------------------------------------
+      # Pinned: PyTorch / sentence-transformers wheels lag new CPython releases,
+      # and Render's default for newly created services is 3.14.x.
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: PIP_DISABLE_PIP_VERSION_CHECK
+        value: "1"
+
+      # --- Secrets: set these in the Render dashboard, never in git ---------
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: FACTCHECK_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+      # mongodb+srv://<user>:<password>@<cluster-host>/?retryWrites=true&w=majority
+      # Required in production: without it the service falls back to a JSON file
+      # on Render's EPHEMERAL disk and every investigation is lost on restart.
+      - key: MONGODB_URI
+        sync: false
+      # Wikimedia's User-Agent policy requires real operator contact info.
+      - key: WIKIMEDIA_CONTACT
+        sync: false
+
+      # --- Non-secret configuration -----------------------------------------
+      - key: MONGODB_DB
+        value: sachcheck
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: GEMINI_FALLBACK_MODELS
+        value: gemini-3.6-flash,gemini-3.5-flash-lite
+      # Google Search grounding is not offered on the Gemini free tier.
+      - key: GEMINI_GROUNDING
+        value: "false"
+      - key: ENABLE_GOOGLE_NEWS_RSS
+        value: "true"
+      - key: ENABLE_WIKIPEDIA
+        value: "true"
+
+      # See the note at the top of this file before changing.
+      - key: ENABLE_EMBEDDINGS
+        value: "false"
+      - key: EMBEDDING_MODEL
+        value: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+
+      # --- CORS: browser origins allowed to call this API --------------------
+      - key: CORS_ORIGINS
+        value: https://sachcheck.tech,https://www.sachcheck.tech
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "20"

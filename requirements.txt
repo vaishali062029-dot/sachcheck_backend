@@ -1,3 +1,8 @@
+# Core runtime for the SachCheck AI API (app/).
+# Deliberately free of PyTorch: this set installs in ~50 MB and runs in 512 MB.
+# Optional semantic ranking lives in requirements-ml.txt; tests and the offline
+# evaluation harness live in requirements-dev.txt.
+
 fastapi>=0.115
 uvicorn[standard]>=0.30
 pydantic>=2.7
@@ -6,8 +11,4 @@ python-multipart>=0.0.9
 httpx>=0.27
 pymongo>=4.10
 trafilatura>=1.12
-sentence-transformers>=3.0
-scikit-learn>=1.5
 python-dotenv>=1.0
-pytest>=8.2
-pytest-asyncio>=0.23

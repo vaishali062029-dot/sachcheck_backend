@@ -1,0 +1,12 @@
+# Local development: full runtime + semantic ranking + tests + offline eval.
+#   pip install -r requirements-dev.txt
+#   pytest tests -q
+
+-r requirements-ml.txt
+
+# Test suite
+pytest>=8.2
+pytest-asyncio>=0.23
+
+# Offline evaluation harness only (eval/evaluate.py) - never imported by app/
+scikit-learn>=1.5

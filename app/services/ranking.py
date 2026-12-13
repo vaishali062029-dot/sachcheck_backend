@@ -44,6 +44,9 @@ def status() -> tuple[str, str]:
     s = get_settings()
     if _model is not None:
         return "live", f"Sentence-Transformers {s.embedding_model.split('/')[-1]} (local CPU)"
+    # A deliberate opt-out is not a failure: report it as skipped, not as an error.
+    if not s.enable_embeddings:
+        return "skipped", "Disabled by configuration (ENABLE_EMBEDDINGS=false); lexical overlap ranking in use"
     if _model_error:
         return "error", f"Embeddings unavailable ({_model_error}); lexical overlap fallback in use"
     return "unavailable", "Embedding model loading…; lexical overlap fallback until ready"
